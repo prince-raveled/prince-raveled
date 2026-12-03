@@ -393,7 +393,81 @@ def foreground(p):
     return "".join(out)
 
 
+def lake(p):
+    """A still lake in the valley: the sky upside down, a glitter path under
+    the sun (or moon), and slow ripple lines."""
+    cx, cy, rx, ry = 560, 430, 210, 15
+    out = [f'<ellipse cx="{cx}" cy="{cy + 2}" rx="{rx + 8}" ry="{ry + 4}" fill="{p["hill_mid_sh"]}"/>',
+           f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="url(#lakeg)"/>',
+           f'<clipPath id="lakec"><ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}"/></clipPath>',
+           '<g clip-path="url(#lakec)">',
+           # the far shore and its trees, reflected upside down along the top edge
+           f'<ellipse cx="{cx}" cy="{cy - ry * 0.85:.1f}" rx="{rx * 1.02:.0f}" ry="{ry * 0.5:.1f}" '
+           f'fill="{p["hill_mid_sh"]}" fill-opacity=".55"/>',
+           f'<ellipse cx="{cx}" cy="{cy + ry * 0.9:.1f}" rx="{rx * 0.9:.0f}" ry="{ry * 0.22:.1f}" '
+           f'fill="{p["sky_hi"]}" fill-opacity=".35"/>']
+    r = rng(44)
+    # glitter: short bright dashes that blink out of step
+    for _ in range(22):
+        x = cx + r.uniform(-rx * 0.9, rx * 0.9)
+        y = cy + r.uniform(-ry * 0.7, ry * 0.7)
+        ln = r.uniform(6, 20)
+        out.append(f'<rect class="glint" x="{x:.0f}" y="{y:.1f}" width="{ln:.0f}" height="1.4" rx=".7" '
+                   f'fill="{p["orb"]}" style="animation-duration:{r.uniform(1.6, 3.4):.1f}s;'
+                   f'animation-delay:{-r.uniform(0, 3):.1f}s"/>')
+    # ripples drifting across
+    for i in range(3):
+        out.append(f'<path class="ripple" d="M{cx - rx},{cy - 6 + i * 6} q60,-3 120,0 t120,0 t120,0 t120,0" '
+                   f'fill="none" stroke="{p["sky_hi"]}" stroke-opacity=".35" stroke-width="1" '
+                   f'style="animation-delay:{-i * 2.3:.1f}s"/>')
+    out.append('</g>')
+    return "".join(out)
+
+
+def cloud_shadows(p):
+    """Shadows of clouds sliding over the land, the way they do on a bright day."""
+    return ('<g clip-path="url(#land)">' + "".join(
+        f'<ellipse class="cshadow" cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{p["hill_near_sh"]}" '
+        f'fill-opacity=".26" style="animation-duration:{d}s;animation-delay:-{dl}s"/>'
+        for x, y, rx, ry, d, dl in ((900, 420, 280, 30, 70, 0), (300, 470, 340, 36, 90, 40))) + '</g>')
+
+
+def wind_waves(p):
+    """Bright bands rolling through the long grass when the wind gusts."""
+    return "".join(
+        f'<ellipse class="wave" cx="-260" cy="{y}" rx="230" ry="{ry}" fill="{p["meadow_lite"]}" '
+        f'fill-opacity="{op}" style="animation-duration:{d}s;animation-delay:-{dl}s"/>'
+        for y, ry, op, d, dl in ((488, 16, ".34", 11, 0), (505, 20, ".28", 14, 6), (470, 12, ".22", 17, 10)))
+
+
+def train(p, ridge_d):
+    """A little train running along the far ridge. Each car follows the same
+    curve a beat behind the one in front, so it bends with the hill."""
+    out = []
+    win = p["orb"] if p["night"] else p["hill_far"]
+    body = p["hill_far_sh"] if not p["night"] else "#0b1424"
+    for i in range(6):
+        w = 26 if i else 30
+        car = (f'<rect x="{-w / 2}" y="-11" width="{w}" height="9" rx="2.2" fill="{body}"/>'
+               + "".join(f'<rect x="{-w / 2 + 4 + k * 6}" y="-9" width="3" height="3" fill="{win}" '
+                         f'fill-opacity="{".95" if p["night"] else ".6"}"/>' for k in range(w // 6 - 1)))
+        if i == 0:
+            car += f'<rect x="{w / 2 - 6}" y="-16" width="4" height="6" fill="{body}"/>'
+        # left to right; car 0 (the engine) leads, the rest trail ~29px apart
+        out.append(f'<g>{car}<animateMotion dur="34s" repeatCount="indefinite" rotate="auto" '
+                   f'calcMode="linear" begin="{-(5 - i) * 0.78 - 4:.2f}s" path="{ridge_d}"/></g>')
+    return "".join(out)
+
+
 STYLE = """<style>
+.glint{animation-name:gl2;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+@keyframes gl2{0%,100%{opacity:0}50%{opacity:.95}}
+.ripple{animation:rp 7s linear infinite}
+@keyframes rp{from{transform:translateX(0)}to{transform:translateX(-120px)}}
+.cshadow{animation-name:cs;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes cs{from{transform:translateX(520px)}to{transform:translateX(-1300px)}}
+.wave{animation-name:wv;animation-timing-function:cubic-bezier(.4,0,.6,1);animation-iteration-count:infinite}
+@keyframes wv{0%{transform:translateX(0);opacity:0}10%,70%{opacity:1}100%{transform:translateX(1760px);opacity:0}}
 /* a slow camera drift: far layers barely move, near ones move most */
 .px{animation:pan 26s ease-in-out infinite}
 @keyframes pan{0%,100%{transform:translateX(calc(var(--a) * -1))}50%{transform:translateX(var(--a))}}
@@ -483,6 +557,10 @@ def build(p):
 <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
  <stop offset="0%" stop-color="{p['sky_low']}" stop-opacity="0"/>
  <stop offset="100%" stop-color="{p['sky_low']}" stop-opacity=".78"/></linearGradient>
+<linearGradient id="lakeg" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="{p['sky_low']}"/><stop offset="55%" stop-color="{p['sky_mid']}"/>
+ <stop offset="100%" stop-color="{p['sky_hi']}"/></linearGradient>
+<clipPath id="land"><rect y="372" width="{W}" height="{H - 372}"/></clipPath>
 <linearGradient id="mtg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-150" y2="0">
  <stop offset="0%" stop-color="{p['meteor']}" stop-opacity="1"/>
  <stop offset="100%" stop-color="{p['meteor']}" stop-opacity="0"/></linearGradient>
@@ -529,16 +607,23 @@ def build(p):
         A(f'<path d="{smooth([(x, yy + sy) for x, yy in ridge(seed + 7, y, amp * .7)], H + 10)}" '
           f'fill="{sh}"/>')
         if seed == 101:
+            crest = ridge(seed, y, amp)
+            A(train(p, smooth([(x, yy + 4) for x, yy in crest])))
             A(mist(p, ((300, 412, 400, 18, 31, 9, 34),)))
+        if seed == 202:
+            A(lake(p))
         if seed == 303:
             A(tree(p, 1020, 448, 1.05))
             A(figure(p, 852, 452, 1.22))
             A(tufts(p, 404, 450, 74, 8, 20, p["hill_near_sh"], ".7"))
             A(falling_leaves(p))
         A('</g>')
+    if not n:
+        A(cloud_shadows(p))
 
     A('<g class="px" style="--a:25px">')
     A(f'<path d="{smooth(ridge(404, 478, 11), H + 10)}" fill="{p["meadow"]}"/>')
+    A(wind_waves(p))
     A(wind(p))
     A(tufts(p, 505, H + 2, 96, 20, 54, p["meadow_sh"], ".85", -60, W + 60))
     A(tufts(p, 606, H + 6, 48, 34, 80, p["meadow_sh"], "1", -60, W + 60))

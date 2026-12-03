@@ -67,14 +67,24 @@ telling. Conflict resolution is partial; refinement ongoing.
 
 `QIIME 2` · `SparCC` · `SILVA` · `Greengenes` · `16S rRNA`
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/research-dark.svg"><img alt="Schematic: the same taxa form different SparCC co-occurrence networks under SILVA, Greengenes and SG_consensus; gold edges appear under only one reference" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/research-light.svg"></picture>
+
 ---
 
-| Project | What it is |
-| :--- | :--- |
-| **[Meta-HUB](https://github.com/prince-raveled/Meta-HUB)** | A walk-through tutorial for shotgun metagenomics processing — the guide I wish I'd had on day one. `TypeScript` |
-| **[Bioflow](https://github.com/prince-raveled/Bioflow)** | Reproducible bioinformatics workflow pieces for Linux/HPC. `Python` |
-| **[LeVEL_up](https://github.com/prince-raveled/LeVEL_up)** | Skill-based teammate matchmaking for research, projects and hackathons. I built the backend: schema design, core logic, and Socket.IO realtime. `Node.js` `Express` `MongoDB` `Socket.IO` |
-| **[Portfolio](https://github.com/prince-raveled/Portfolio)** → [live](https://princeportfolio2026.vercel.app/) | My personal site. Hand-built, no framework. `CSS` `JS` |
+<p align="center">
+<a href="https://github.com/prince-raveled/STATA-Cluster"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/card-microverse-dark.svg"><img alt="MicroVerse: runs every defensible differential-abundance pipeline and reports the distribution of answers" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/card-microverse-light.svg" width="49%"></picture></a>
+<a href="https://github.com/prince-raveled/ML-GutTIC"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/card-mlguttic-dark.svg"><img alt="ML-GutTIC: cross-cohort machine learning for disease-associated gut microbes" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/card-mlguttic-light.svg" width="49%"></picture></a>
+</p>
+<p align="center">
+<a href="https://github.com/prince-raveled/SyntThera"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/card-synthera-dark.svg"><img alt="SynThera: an exercise-mimetic drug screen, MoTrPAC signatures against LINCS L1000" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/card-synthera-light.svg" width="49%"></picture></a>
+<a href="https://github.com/prince-raveled/Meta-HUB"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/card-metahub-dark.svg"><img alt="Meta-HUB: a walk-through tutorial for shotgun metagenomics processing" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/card-metahub-light.svg" width="49%"></picture></a>
+</p>
+<p align="center">
+<a href="https://github.com/prince-raveled/LeVEL_up"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/card-levelup-dark.svg"><img alt="LeVEL_up: skill-based teammate matchmaking; I built the backend" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/card-levelup-light.svg" width="49%"></picture></a>
+<a href="https://github.com/prince-raveled/Bioflow"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/card-bioflow-dark.svg"><img alt="Bioflow: reproducible bioinformatics workflow pieces for Linux/HPC" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/card-bioflow-light.svg" width="49%"></picture></a>
+</p>
+
+**Live:** [MicroVerse](https://stata-cluster.vercel.app) · [Meta-HUB](https://meta-hub-liard.vercel.app) · [Portfolio](https://princeportfolio2026.vercel.app/), hand-built with no framework
 
 **Also on the bench:** gut metagenome analysis (FASTQ → QC → host removal → MetaPhlAn profiling,
 in a Linux/HPC workspace), and a Pokémon dataset study that taught me more about feature
@@ -85,14 +95,7 @@ engineering than any tutorial did.
   <img alt="Journey" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/h-journey-light.svg">
 </picture>
 
-```text
-2026 ·  ▸  Photography & Media — DeNovo, SCBT student club, SASTRA
-        ▸  First-author poster, AIxLIFE 2026
-2025 ·  ▸  3D Artist — 300dpi design club, SASTRA (Blender: modelling, lighting, rendering)
-        ▸  LEVEL UP — backend & database
-        ▸  Gut metagenome analysis begins
-2024 ·  ▸  B.Tech Bioinformatics, SASTRA Deemed University
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/journey-dark.svg"><img alt="Journey. 2024: B.Tech Bioinformatics, SASTRA Deemed University. 2025: 3D Artist at the 300dpi design club; LEVEL UP backend and database; gut metagenome analysis begins. 2026: Photography and Media, DeNovo–SCBT; first-author poster at AIxLIFE 2026" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/journey-light.svg"></picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/h-stats-dark.svg">
