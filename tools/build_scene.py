@@ -177,6 +177,7 @@ def tree(p, x, ybase, s=1.0, tag="t1"):
     g.append(f'<path d="M5,-58 C16,-70 28,-80 39,-88 L43,-82 C32,-74 20,-64 10,-54 Z" '
              f'fill="{p["trunk"]}"/>')
     g.append(clip_of(f"cnp{tag}", CANOPY))
+    g.append('<g class="canopy">')
     g.append(blob(CANOPY, p["tree_mid"]))
     g.append(f'<g clip-path="url(#cnp{tag})">'
              + blob(CANOPY, p["tree_dark"], -22, 30, 0.98)
@@ -184,7 +185,7 @@ def tree(p, x, ybase, s=1.0, tag="t1"):
     for cx, cy, cr in CANOPY:                # scalloped leaf edge, the Ghibli tell
         g.append(f'<circle cx="{cx}" cy="{cy}" r="{cr}" fill="none" '
                  f'stroke="{p["tree_dark"]}" stroke-opacity=".22" stroke-width="1.6"/>')
-    g.append("</g>")
+    g.append("</g></g>")
     return "".join(g)
 
 
@@ -205,19 +206,21 @@ def far_trees(p, seed, ybase, n, fill, op, x0, x1, s=0.16):
 def figure(p, x, ybase, s=1.0):
     """Someone standing in the wind with a camera. Read as a silhouette, so the
     outline does all the work: hair off the shoulder, coat hem lifting, feet apart."""
-    body = (
-        # head + neck
-        '<path d="M-8.4,-92.5 C-8.4,-101 -1.6,-105.5 3.4,-104.5 C9,-103.4 11.6,-98.4 11,-92 '
-        'C10.6,-87.6 9,-84.4 6.6,-82.4 L7,-77 L-3,-77 L-2.6,-83 C-6,-85 -8.4,-88 -8.4,-92.5 Z"/>'
+    hair = (
         # hair: mass over the crown, streaming to the right on the wind
         '<path d="M-10,-95 C-11.6,-105.6 -2.6,-112 5,-110.6 C13.6,-109 17,-101.6 15.4,-94 '
         'C21,-95.6 27,-94.4 33,-91 C25,-90.6 18.6,-88.4 13.4,-84.6 C15,-90 14,-94.6 11.4,-97 '
         'C9,-99.2 4,-100 -0.6,-98.6 C-4.4,-97.4 -7.4,-96 -10,-95 Z"/>'
+    )
+    hem = '<path d="M11,-53 C19,-51.6 26,-48 32,-42.6 C23,-45 16,-45.6 11.6,-45.4 Z"/>'
+    body = (
+        # head + neck
+        '<path d="M-8.4,-92.5 C-8.4,-101 -1.6,-105.5 3.4,-104.5 C9,-103.4 11.6,-98.4 11,-92 '
+        'C10.6,-87.6 9,-84.4 6.6,-82.4 L7,-77 L-3,-77 L-2.6,-83 C-6,-85 -8.4,-88 -8.4,-92.5 Z"/>'
         '<path d="M-9,-94 C-12.6,-88 -13.6,-82 -12.6,-76 L-7,-79 C-8.4,-84 -8.6,-89 -7.4,-93 Z"/>'
         # torso / coat, hem flaring downwind
         '<path d="M-9,-79 C-13,-70 -14.4,-58 -13.6,-45 C-6,-42.4 4,-42.4 12,-45 '
         'C13,-58 11.6,-70 8,-79 Z"/>'
-        '<path d="M11,-53 C19,-51.6 26,-48 32,-42.6 C23,-45 16,-45.6 11.6,-45.4 Z"/>'
         # arms
         '<path d="M-9.4,-76 C-14.6,-66 -16.4,-56 -15.4,-46.6 L-10.6,-47.6 '
         'C-11.4,-56.4 -10.4,-65 -7.4,-73 Z"/>'
@@ -233,10 +236,11 @@ def figure(p, x, ybase, s=1.0):
         '<circle cx="18" cy="-55.5" r="3.4"/>'
         '<path d="M-8,-76 C0,-71 8,-70 14,-61" fill="none" stroke-width="2.6"/>'
     )
+    alive = f'{body}<g class="hair">{hair}</g><g class="hem">{hem}</g>'
     return (f'<g transform="translate({x},{ybase}) scale({s})">'
             f'<g fill="{p["rim"]}" stroke="{p["rim"]}" fill-opacity=".9" '
-            f'transform="translate(3,-3)">{body}</g>'
-            f'<g fill="{p["figure"]}" stroke="{p["figure"]}">{body}</g></g>')
+            f'transform="translate(3,-3)">{alive}</g>'
+            f'<g fill="{p["figure"]}" stroke="{p["figure"]}">{alive}</g></g>')
 
 
 # --------------------------------------------------------------- ground fx
@@ -287,7 +291,132 @@ def petals(p, seed=61, n=18):
     return "".join(out)
 
 
+# ------------------------------------------------------------ depth layers
+def mountain_range(p, seed, base, n, hmin, hmax, fill, shade, snow_from, x0=-70, x1=W + 70):
+    """Jagged peaks with a cel-shaded shadow face and snow on the tall ones.
+    Peaks are kept low on the left so they never fight the title."""
+    r, pts = rng(seed), []
+    for i in range(2 * n + 1):
+        x = x0 + (x1 - x0) * i / (2 * n) + r.uniform(-18, 18)
+        lift = 0.35 + 0.65 * max(0.0, min(1.0, (x - 120) / 760))
+        h = r.uniform(hmin, hmax) * lift
+        pts.append((x, base - (h if i % 2 else h * r.uniform(0.18, 0.4))))
+    d = f"M{x0},{H} " + " ".join(f"L{x:.1f},{y:.1f}" for x, y in pts) + f" L{x1},{H} Z"
+    out = [f'<path d="{d}" fill="{fill}"/>']
+    for k in range(1, len(pts) - 1, 2):
+        (lx, ly), (px, py), (rx, ry) = pts[k - 1], pts[k], pts[k + 1]
+        # shadow face: the light comes from the upper right
+        out.append(f'<path d="M{px:.1f},{py:.1f} L{lx:.1f},{ly:.1f} L{lx + (px - lx) * 0.55:.1f},{base + 30:.1f} '
+                   f'L{px + 6:.1f},{base + 30:.1f} Z" fill="{shade}"/>')
+        if base - py > snow_from:            # snow cap with a ragged lower edge
+            t = 0.24
+            a = (px + (lx - px) * t, py + (ly - py) * t)
+            b = (px + (rx - px) * t, py + (ry - py) * t)
+            zig = " ".join(f"L{a[0] + (b[0] - a[0]) * j / 5:.1f},{max(a[1], b[1]) + (7 if j % 2 else -2):.1f}"
+                           for j in range(1, 5))
+            out.append(f'<path d="M{px:.1f},{py:.1f} L{b[0]:.1f},{b[1]:.1f} {zig} L{a[0]:.1f},{a[1]:.1f} Z" '
+                       f'fill="{p["snow"]}"/>')
+            out.append(f'<path d="M{px:.1f},{py:.1f} L{a[0]:.1f},{a[1]:.1f} L{px - 2:.1f},{py + (a[1] - py) * 1.4:.1f} Z" '
+                       f'fill="{p["snow_sh"]}"/>')
+    return "".join(out)
+
+
+def mist(p, items):
+    """Soft banks of valley mist drifting between the ridges."""
+    return "".join(
+        f'<ellipse class="mist" cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="url(#mistg)" '
+        f'style="animation-duration:{dur}s;animation-delay:-{dl}s;--m:{m}px"/>'
+        for cx, cy, rx, ry, dur, dl, m in items)
+
+
+def falling_leaves(p, seed=29, n=6):
+    """Leaves let go of the tree and tumble away downwind."""
+    r, out = rng(seed), []
+    for _ in range(n):
+        x, y = r.uniform(950, 1095), r.uniform(285, 360)
+        dur = r.uniform(9, 15)
+        out.append(
+            f'<g transform="translate({x:.0f},{y:.0f})">'
+            f'<g class="leaf" style="animation-duration:{dur:.1f}s;animation-delay:{-r.uniform(0, dur):.1f}s;'
+            f'--lx:{-r.uniform(150, 300):.0f}px;--ly:{r.uniform(110, 170):.0f}px;'
+            f'--lr:{r.choice([-1, 1]) * r.uniform(300, 640):.0f}deg">'
+            f'<path d="M0,0 C3,-5 10,-6 13,-3 C10,1 4,3 0,0 Z" fill="{p["tree_hi"]}"/>'
+            f'<path d="M0,0 C4,-1 9,-2 13,-3" fill="none" stroke="{p["tree_dark"]}" stroke-width=".8"/>'
+            f'</g></g>')
+    return "".join(out)
+
+
+def meteors(p):
+    """Two shooting stars on long, out-of-step cycles."""
+    out = []
+    for x, y, rot, dur, dl in ((760, 26, 152, 11, 3), (1150, 52, 160, 17, 11)):
+        out.append(
+            f'<g transform="translate({x},{y}) rotate({rot})">'
+            f'<g class="meteor" style="animation-duration:{dur}s;animation-delay:{dl}s">'
+            f'<path d="M0,0 L-150,0" stroke="url(#mtg)" stroke-width="2.2" stroke-linecap="round"/>'
+            f'<circle r="2.4" fill="{p["meteor"]}"/></g></g>')
+    return "".join(out)
+
+
+def seeds(p, seed=37, n=10):
+    """Dandelion seeds lifting off the meadow and riding the light."""
+    r, out = rng(seed), []
+    for _ in range(n):
+        dur = r.uniform(15, 26)
+        spokes = "".join(
+            f'<path d="M0,0 L{6 * math.cos(math.radians(a)):.1f},{-6 * math.sin(math.radians(a)):.1f}" />'
+            for a in (40, 65, 90, 115, 140))
+        out.append(
+            f'<g transform="translate({r.uniform(380, 1180):.0f},{r.uniform(440, 505):.0f})">'
+            f'<g class="seed" style="animation-duration:{dur:.1f}s;animation-delay:{-r.uniform(0, dur):.1f}s;'
+            f'--sx:{-r.uniform(160, 420):.0f}px;--sy:{-r.uniform(220, 360):.0f}px">'
+            f'<g stroke="{p["seed"]}" stroke-opacity=".8" stroke-width=".9" fill="none">{spokes}'
+            f'<path d="M0,0 L0,7"/></g><circle cy="7.5" r="1.3" fill="{p["seed"]}"/></g></g>')
+    return "".join(out)
+
+
+def foreground(p):
+    """Tall dark grass right against the lens in both lower corners. It moves
+    most in the parallax drift, which is what sells the depth."""
+    r, out = rng(88), []
+    for x0, x1, k, hmin, hmax in ((-50, 170, 9, 60, 128), (1070, 1250, 10, 90, 186)):
+        for i in range(k):
+            x = x0 + (x1 - x0) * (i + r.random() * 0.8) / k
+            h = r.uniform(hmin, hmax)
+            lean = r.uniform(-0.3, 0.42) * h
+            w = max(3.0, h * 0.045)
+            out.append(
+                f'<g transform="translate({x:.0f},{H + 12})">'
+                f'<path class="blade" d="M{-w:.1f},0 Q{lean * 0.2:.1f},{-h * 0.5:.1f} {lean:.1f},{-h:.1f} '
+                f'Q{lean * 0.05:.1f},{-h * 0.48:.1f} {w:.1f},0 Z" fill="{p["fg"]}" fill-opacity="{p["fg_op"]}" '
+                f'style="animation-duration:{r.uniform(4.5, 7.5):.1f}s;animation-delay:{-r.uniform(0, 7):.1f}s"/></g>')
+    return "".join(out)
+
+
 STYLE = """<style>
+/* a slow camera drift: far layers barely move, near ones move most */
+.px{animation:pan 26s ease-in-out infinite}
+@keyframes pan{0%,100%{transform:translateX(calc(var(--a) * -1))}50%{transform:translateX(var(--a))}}
+.mist{animation-name:mi;animation-timing-function:ease-in-out;animation-iteration-count:infinite;
+ animation-direction:alternate}
+@keyframes mi{from{transform:translateX(calc(var(--m) * -1))}to{transform:translateX(var(--m))}}
+.canopy{animation:cn 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes cn{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.4deg)}}
+.hair{animation:hr 1.7s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 50%}
+@keyframes hr{0%,100%{transform:rotate(-2deg) scaleX(.97)}50%{transform:rotate(3deg) scaleX(1.04)}}
+.hem{animation:hm 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 30%}
+@keyframes hm{0%,100%{transform:scaleX(.86) rotate(-3deg)}50%{transform:scaleX(1.12) rotate(4deg)}}
+.leaf{animation-name:lf;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes lf{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}
+ 85%{opacity:1}100%{transform:translate(var(--lx),var(--ly)) rotate(var(--lr));opacity:0}}
+.meteor{animation-name:mt;animation-timing-function:cubic-bezier(.3,.6,.4,1);animation-iteration-count:infinite;
+ animation-fill-mode:both;opacity:0}
+@keyframes mt{0%{transform:translateX(0);opacity:0}1.5%{opacity:1}
+ 9%{transform:translateX(560px);opacity:0}100%{transform:translateX(560px);opacity:0}}
+.seed{animation-name:sd;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+@keyframes sd{0%{transform:translate(0,0) rotate(-8deg);opacity:0}12%{opacity:.85}
+ 50%{transform:translate(calc(var(--sx) * .5),calc(var(--sy) * .55)) rotate(10deg)}
+ 88%{opacity:.85}100%{transform:translate(var(--sx),var(--sy)) rotate(-6deg);opacity:0}}
 .cloud{animation-name:cl;animation-timing-function:linear;animation-iteration-count:infinite}
 @keyframes cl{from{transform:translateX(0)}to{transform:translateX(-1500px)}}
 .rays{animation:ray 11s ease-in-out infinite}
@@ -348,6 +477,15 @@ def build(p):
  <stop offset="58%" stop-color="{p['scrim']}" stop-opacity="{float(p['scrim_op'])*.45:.3f}"/>
  <stop offset="100%" stop-color="{p['scrim']}" stop-opacity="0"/></linearGradient>
 <clipPath id="frame"><rect width="{W}" height="{H}" rx="16"/></clipPath>
+<radialGradient id="mistg"><stop offset="0%" stop-color="{p['mist']}" stop-opacity="{p['mist_op']}"/>
+ <stop offset="62%" stop-color="{p['mist']}" stop-opacity="{float(p['mist_op'])*.45:.2f}"/>
+ <stop offset="100%" stop-color="{p['mist']}" stop-opacity="0"/></radialGradient>
+<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="{p['sky_low']}" stop-opacity="0"/>
+ <stop offset="100%" stop-color="{p['sky_low']}" stop-opacity=".78"/></linearGradient>
+<linearGradient id="mtg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-150" y2="0">
+ <stop offset="0%" stop-color="{p['meteor']}" stop-opacity="1"/>
+ <stop offset="100%" stop-color="{p['meteor']}" stop-opacity="0"/></linearGradient>
 </defs>''')
     A(STYLE)
     A('<g clip-path="url(#frame)">')
@@ -357,6 +495,14 @@ def build(p):
         A(stars(p))
     A(orb(p))
     A(rays(p))
+
+    # ---- far plane: two mountain ranges in the haze, with valley mist
+    A('<g class="px" style="--a:3px">')
+    A(mountain_range(p, 909, 372, 7, 96, 168, p["mtn_far"], p["mtn_sh"], 112))
+    A(f'<rect y="250" width="{W}" height="140" fill="url(#haze)"/>')
+    A(mountain_range(p, 818, 384, 9, 44, 96, p["mtn_near"], p["mtn_sh"], 82))
+    A(mist(p, ((420, 368, 560, 26, 34, 6, 46), (1010, 380, 460, 22, 28, 15, 38))))
+    A('</g>')
 
     # clouds kept clear of the title block on the left
     A(cloud(p, "cA", 322, 44, 168, 34, 21, 165, -40, ".78"))
@@ -368,11 +514,13 @@ def build(p):
     if not n:
         A(birds(p))
 
-    # ---- land: cel-shaded bands, each with a fold shadow under its crest
-    for seed, y, amp, fill, sh, sy in (
-            (101, 366, 12, p["hill_far"], p["hill_far_sh"], 26),
-            (202, 402, 16, p["hill_mid"], p["hill_mid_sh"], 32),
-            (303, 444, 14, p["hill_near"], p["hill_near_sh"], 28)):
+    # ---- land: cel-shaded bands, each with a fold shadow under its crest.
+    # Each band is its own parallax plane, nearer planes drifting further.
+    for seed, y, amp, fill, sh, sy, drift in (
+            (101, 366, 12, p["hill_far"], p["hill_far_sh"], 26, 6),
+            (202, 402, 16, p["hill_mid"], p["hill_mid_sh"], 32, 11),
+            (303, 444, 14, p["hill_near"], p["hill_near_sh"], 28, 17)):
+        A(f'<g class="px" style="--a:{drift}px">')
         A(f'<path d="{smooth(ridge(seed, y, amp), H + 10)}" fill="{fill}"/>')
         if seed == 101:
             A(far_trees(p, 71, y + 10, 26, p["hill_far_sh"], ".85", -20, W + 20, 0.15))
@@ -380,19 +528,26 @@ def build(p):
             A(far_trees(p, 72, y + 12, 14, p["hill_mid_sh"], ".9", 60, W - 40, 0.24))
         A(f'<path d="{smooth([(x, yy + sy) for x, yy in ridge(seed + 7, y, amp * .7)], H + 10)}" '
           f'fill="{sh}"/>')
+        if seed == 101:
+            A(mist(p, ((300, 412, 400, 18, 31, 9, 34),)))
         if seed == 303:
             A(tree(p, 1020, 448, 1.05))
             A(figure(p, 852, 452, 1.22))
+            A(tufts(p, 404, 450, 74, 8, 20, p["hill_near_sh"], ".7"))
+            A(falling_leaves(p))
+        A('</g>')
 
-    A(tufts(p, 404, 450, 74, 8, 20, p["hill_near_sh"], ".7"))
-
+    A('<g class="px" style="--a:25px">')
     A(f'<path d="{smooth(ridge(404, 478, 11), H + 10)}" fill="{p["meadow"]}"/>')
     A(wind(p))
-    A(tufts(p, 505, H + 2, 96, 20, 54, p["meadow_sh"], ".85"))
-    A(tufts(p, 606, H + 6, 48, 34, 80, p["meadow_sh"], "1"))
+    A(tufts(p, 505, H + 2, 96, 20, 54, p["meadow_sh"], ".85", -60, W + 60))
+    A(tufts(p, 606, H + 6, 48, 34, 80, p["meadow_sh"], "1", -60, W + 60))
     if n:
         A(fireflies(p))
+    A('</g>')
+    A(seeds(p) if not n else meteors(p))
     A(petals(p))
+    A(f'<g class="px" style="--a:38px">{foreground(p)}</g>')
 
     A(f'<rect width="640" height="{H}" fill="url(#scrim)"/>')
 

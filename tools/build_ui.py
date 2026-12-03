@@ -50,6 +50,8 @@ def header(p, en, jp):
 @keyframes sw{{0%,100%{{transform:rotate(-6deg)}}50%{{transform:rotate(6deg)}}}}
 .dash{{stroke-dasharray:900;stroke-dashoffset:900;animation:dash 1.6s ease forwards}}
 @keyframes dash{{to{{stroke-dashoffset:0}}}}
+.sheen{{animation:sh 8s cubic-bezier(.5,0,.3,1) infinite;animation-delay:var(--sd)}}
+@keyframes sh{{0%,62%{{transform:translateX(0)}}82%,100%{{transform:translateX(var(--sx))}}}}
 @media(prefers-reduced-motion:reduce){{*{{animation:none!important}}.dash{{stroke-dashoffset:0}}}}
 </style><defs>{tone(p, "th", ".13")}</defs>''')
 
@@ -60,6 +62,17 @@ def header(p, en, jp):
 
     d, tw = text_path("display", en, 42, 62, 62, 0.09)
     o.append(f'<path d="{d}" fill="{p["card_ink"]}"/>')
+    # a band of light passes over the title every few seconds, like sun on lacquer
+    sheen = "#ffffff" if not p["night"] else p["card_gold"]
+    delay = (sum(map(ord, en)) % 5) * 0.7
+    o.append(f'<defs><clipPath id="tt"><path d="{d}"/></clipPath>'
+             f'<linearGradient id="shg" x1="0" y1="0" x2="1" y2="0">'
+             f'<stop offset="0%" stop-color="{sheen}" stop-opacity="0"/>'
+             f'<stop offset="50%" stop-color="{sheen}" stop-opacity=".85"/>'
+             f'<stop offset="100%" stop-color="{sheen}" stop-opacity="0"/></linearGradient></defs>')
+    o.append(f'<g clip-path="url(#tt)"><g class="sheen" style="--sx:{tw + 220:.0f}px;--sd:{delay:.1f}s">'
+             f'<rect x="-60" y="10" width="70" height="70" fill="url(#shg)" transform="skewX(-22)"/>'
+             f'</g></g>')
     jd, jw = text_path("jp", jp, 16, 64, 90, 0.24, wght=500)
     o.append(f'<path d="{jd}" fill="{p["card_mute"]}"/>')
 

@@ -136,6 +136,10 @@ DAY = dict(
     card_ink="#1f4d22", card_mute="#5f7d57", card_gold="#a9761f",
     ui_leaf_hi="#67a64c", ui_leaf_mid="#4a8639", ui_leaf_dark="#356428",
     term_bg="#16240f", term_ink="#d9ecb4", term_dim="#8aa974", term_glow="#9fe07a",
+    # depth layers: distant ranges go blue with air, snow catches the sun
+    mtn_far="#b4d2e2", mtn_near="#8fb4c6", mtn_sh="#7a9fb3",
+    snow="#ffffff", snow_sh="#d6e5ef", mist="#f4f6e2", mist_op=".62",
+    fg="#24481c", fg_op=".92", seed="#ffffff", meteor="#ffffff",
 )
 NIGHT = dict(
     name="night", night=True,
@@ -155,4 +159,7 @@ NIGHT = dict(
     card_ink="#e7eefa", card_mute="#93a8c8", card_gold="#e8b866",
     ui_leaf_hi="#63b378", ui_leaf_mid="#458a58", ui_leaf_dark="#2b6140",
     term_bg="#080f1c", term_ink="#bfe4ff", term_dim="#6b86a8", term_glow="#7fd2ff",
+    mtn_far="#28365e", mtn_near="#202c4f", mtn_sh="#1a2443",
+    snow="#c9d6f6", snow_sh="#8e9bc6", mist="#5a6898", mist_op=".34",
+    fg="#040a07", fg_op=".95", seed="#fff3c4", meteor="#fffbe6",
 )
