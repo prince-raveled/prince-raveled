@@ -204,7 +204,7 @@ PROJECTS = [
               "A leakage-safe benchmark, cross-checked by independent statistics.",
          chips=["Machine learning", "Cross-cohort", "CRC"]),
     dict(slug="synthera", title="SynThera", repo="SyntThera", live=False,
-         kicker="TEJAS 2026  ·  AI FOR DRUG DISCOVERY", motif="molecule",
+         kicker="TEJAS 2026  ·  3RD PLACE  ·  AI FOR DRUG DISCOVERY", motif="molecule",
          desc="An exercise-mimetic screen: human exercise signatures from MoTrPAC matched "
               "against ~29,700 compounds in LINCS L1000.",
          chips=["Drug discovery", "Transcriptomics", "Rank aggregation"]),
@@ -356,7 +356,7 @@ def research(p):
 JOURNEY = [
     ("2024", ["B.Tech Bioinformatics", "SASTRA Deemed University"]),
     ("2025", ["3D Artist · 300dpi design club", "LEVEL UP · backend & database", "Gut metagenome analysis begins"]),
-    ("2026", ["Photography & Media · DeNovo–SCBT", "First-author poster · AIxLIFE 2026"]),
+    ("2026", ["3rd place · TEJAS 2026 hackathon", "First-author poster · AIxLIFE 2026", "Photography & Media · DeNovo–SCBT"]),
 ]
 
 
