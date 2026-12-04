@@ -25,21 +25,22 @@ git push -u origin main
 
 Open <https://github.com/prince-raveled> — the scene should be there.
 
-## 3. Let the Actions write back
+## 3. Let the Action write back
 
-Both workflows commit to the repo, so they need write access:
+The workflow commits to the repo, so it needs write access:
 
 **Settings → Actions → General → Workflow permissions → "Read and write permissions" → Save**
 
-Then run each once by hand (**Actions** tab → pick the workflow → *Run workflow*):
+Then run it once by hand (**Actions** tab → pick the workflow → *Run workflow*):
 
 | Workflow | What it does | How often |
 | :-- | :-- | :-- |
-| `refresh stats card` | Re-renders `assets/stats-*.svg` from the GitHub API | daily, 04:17 UTC |
-| `generate snake` | Builds the snake animation onto an `output` branch | every 12 h |
+| `refresh stats card and contribution meadow` | Re-renders `assets/stats-*.svg` from the GitHub API and `assets/meadow-*.svg` from the public contribution calendar | daily, 04:17 UTC |
 
-**The snake image will show as broken until that workflow finishes the first time** — it points at
-a branch that doesn't exist yet. Give it a minute, then reload.
+It only commits when one of those four files actually changed. The commits use an address that
+belongs to no GitHub account (`profile-refresh@noreply.invalid`), on purpose: an automated refresh
+should neither count as a contribution (each one would change the meadow and trigger the next, a
+fake green square every day) nor show up as a second contributor.
 
 ---
 
@@ -53,20 +54,31 @@ python tools/build_all.py
 ```
 
 Fonts download to `tools/.fontcache/` on first run (gitignored). Then commit `assets/`.
+The output is deterministic, so a rebuild with no source changes leaves `assets/` untouched.
+
+`build_all.py` regenerates everything except the stats card and the meadow, which depend on live
+data; the workflow refreshes those, or run `python tools/build_stats.py` and
+`python tools/build_meadow.py` yourself.
 
 | File | What lives there |
 | :-- | :-- |
 | `tools/_core.py` | Colour palettes (`DAY` / `NIGHT`) and the font→path converter |
-| `tools/build_scene.py` | The hero: sky, clouds, hills, tree, the figure, weather |
-| `tools/build_ui.py` | Section headers, treeline divider, skill vines, terminal, quotes |
+| `tools/build_scene.py` | The hero: a valley that runs through a whole day, sky, hills, tree, the figure |
+| `tools/build_ui.py` | Section headers, proof strip, treeline divider, skill vines, terminal, quotes |
+| `tools/build_cards.py` | Project cards, the research figure, the journey path |
 | `tools/build_stats.py` | The stats card (talks to the GitHub API) |
+| `tools/build_meadow.py` | The contribution meadow (reads the public contribution calendar) |
+| `tools/build_all.py` | Runs the scene, UI and card builders in one go |
 
 Common edits:
 
-- **Your name / tagline** → `build_scene.py`, the `# ---- title card` block
+- **Your name / tagline** → `build_scene.py`, the `# ---- title card` block in `build_cycle`
+- **Headline numbers** → `PROOF` in `build_ui.py`
 - **Skills** → `VINES` in `build_ui.py`
 - **The terminal session** → `LINES` in `build_ui.py`
 - **Quotes** → `QUOTES` in `build_ui.py`
+- **Projects** → `PROJECTS` in `build_cards.py` (and a `<picture>` block in `README.md` for a new one)
+- **Journey** → `JOURNEY` in `build_cards.py`
 - **Colours** → `DAY` and `NIGHT` in `_core.py`
 
 Preview locally without pushing:
@@ -76,7 +88,7 @@ python -m http.server 8777
 ```
 
 then open <http://localhost:8777/preview.html> (renders the real README) or
-`preview-assets.html` (every asset on a dark background).
+`preview-assets.html` (every asset, light and dark, in README order).
 
 ## A caching gotcha
 
@@ -84,9 +96,9 @@ GitHub proxies README images through its own cache. After you push new art, the 
 showing the old version for a while. Force it by bumping a version query on the URLs in
 `README.md` — `...scene-light.svg` → `...scene-light.svg?v=2`.
 
-## Two things I left for you to decide
+## Deliberate choices
 
-- **Your phone number** is on your portfolio but I kept it out of the README — a GitHub profile is
-  crawled far more aggressively than a personal site. Add it under CONNECT if you want it there.
-- **The LinkedIn URL** is the one linked from your portfolio
-  (`linkedin.com/in/prince-kumar-392b28353`). Swap it if you have a vanity URL now.
+- **No phone number in the README.** It is on the portfolio, but a GitHub profile is crawled far
+  more aggressively than a personal site. It can go under CONNECT if that ever changes.
+- **LinkedIn** points at `linkedin.com/in/prince-kumar-392b28353`, the same profile the portfolio
+  links. Update both together if it moves to a vanity URL.

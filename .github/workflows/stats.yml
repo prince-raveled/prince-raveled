@@ -31,10 +31,13 @@ jobs:
 
       - name: Commit if it changed
         run: |
-          # Commit as the profile owner (GitHub noreply address), so the
-          # automation never appears as a second contributor on the profile.
+          # Commit under an address no GitHub account owns (.invalid can never be
+          # registered). With the owner's address every refresh counted as a
+          # contribution, which changed the meadow and stats and triggered the
+          # next refresh: a fake green square every day. With the bot's address
+          # it showed as a second contributor. This way it is neither.
           git config user.name  "prince-raveled"
-          git config user.email "159606575+prince-raveled@users.noreply.github.com"
+          git config user.email "profile-refresh@noreply.invalid"
           git add assets/stats-light.svg assets/stats-dark.svg assets/meadow-light.svg assets/meadow-dark.svg
           git diff --staged --quiet || git commit -m "chore: refresh stats card and meadow"
           git push

@@ -27,8 +27,6 @@ p{margin:0 0 16px}
 <script>
 fetch('README.md?'+Date.now()).then(r=>r.text()).then(t=>{
   t = t.replaceAll('https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/','');
-  t = t.replaceAll('https://raw.githubusercontent.com/prince-raveled/prince-raveled/output/snake-dark.svg','');
-  t = t.replaceAll('https://raw.githubusercontent.com/prince-raveled/prince-raveled/output/snake.svg','');
   document.getElementById('r').innerHTML = marked.parse(t);
 });
 </script>
