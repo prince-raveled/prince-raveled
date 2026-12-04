@@ -3,7 +3,7 @@ episode-title headers, a treeline divider, a skill vine, a live terminal,
 and the quote card. All vector, all generated.
 """
 import math, os
-from _core import DAY, NIGHT, text_path, rng, write, HERE
+from _core import DAY, NIGHT, text_path, text_width, rng, write, HERE
 from build_scene import CANOPY, blob, smooth, ridge, clip_of
 
 W = 1200
@@ -152,9 +152,11 @@ def strip(p):
 
 # ----------------------------------------------------------------- toolkit
 VINES = [
-    ("LANGUAGES", "言語", 244, ["C / C++", "Python", "Bash", "Perl", "MySQL", "Linux CLI"]),
-    ("TOOLS  &  CRAFT", "道具", 468,
-     ["MetaPhlAn", "Bowtie2", "QIIME 2", "SparCC", "FASTQ", "PyMOL", "Blender"]),
+    ("LANGUAGES", "言語", 190, ["Python", "R", "SQL", "Bash", "C / C++", "JavaScript", "TypeScript"]),
+    ("BIOINFORMATICS", "生命情報", 414,
+     ["MetaPhlAn 4", "HUMAnN", "Bowtie2", "SparCC", "QIIME 2", "AMRFinderPlus", "PyMOL"]),
+    ("BUILD  &  CRAFT", "作る", 638,
+     ["scikit-learn", "PyTorch", "SHAP", "FastAPI", "PostgreSQL", "Docker", "Blender"]),
 ]
 
 
@@ -166,7 +168,7 @@ def vine_pts(x0, x1, cy, amp, waves, n=200):
 
 
 def toolkit(p):
-    H = 568
+    H = 738
     o = [svg(W, H, "Toolkit")]
     o.append(f'''<style>
 .vine{{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);
@@ -376,10 +378,121 @@ def quotes(p):
     return "\n".join(o)
 
 
+# ------------------------------------------------------------------ proof
+# The four facts a visitor should leave with, each number rolling into place
+# like an odometer when the page opens.
+PROOF = [
+    ("3", "rd", "of 140+ teams", "TEJAS 2026 · AI hackathon", "gold"),
+    ("1", "st", "author poster", "AIxLife 2026 conference", ""),
+    ("2", "", "live research apps", "MicroVerse · SynThera", "live"),
+    ("8.49", "", "CGPA · B.Tech", "SASTRA · 2024 → 2028", ""),
+]
+
+
+def laurel(p, x, y, s=1.0):
+    """Two leafy branches curving up into a wreath."""
+    out = [f'<g transform="translate({x},{y}) scale({s})">']
+    for side in (-1, 1):
+        for k in range(5):
+            a = math.radians(200 - k * 24) if side < 0 else math.radians(-20 + k * 24)
+            px, py = 22 * math.cos(a), 22 * math.sin(a) + 6
+            rot = math.degrees(a) + (90 if side < 0 else -90) + side * 30
+            out.append(f'<g transform="translate({px:.1f},{py:.1f}) rotate({rot:.0f})">'
+                       f'{cel_leaf(p, .42)}</g>')
+    out.append(f'<path d="M-15,26 Q0,35 15,26" fill="none" stroke="{p["card_gold"]}" '
+               f'stroke-width="2" stroke-linecap="round"/></g>')
+    return "".join(out)
+
+
+def proof(p):
+    H = 236
+    o = [svg(W, H, "Highlights: 3rd of 140+ teams at TEJAS 2026; first-author poster at AIxLife 2026; "
+                   "2 live research apps; CGPA 8.49")]
+    o.append('''<style>
+.roll{animation:roll 2.3s cubic-bezier(.12,.82,.2,1) both}
+@keyframes roll{from{transform:translateY(0)}to{transform:translateY(var(--to))}}
+.tile{animation:tin .9s cubic-bezier(.2,.8,.3,1) both}
+@keyframes tin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sheen{animation:sh 6.5s ease-in-out infinite}
+@keyframes sh{0%,62%{transform:translateX(-160px)}86%,100%{transform:translateX(420px)}}
+.pulse{animation:pu 2.2s ease-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes pu{from{transform:scale(1);opacity:.6}to{transform:scale(3);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.roll{transform:translateY(var(--to))}}
+</style>''')
+    o.append(f'<defs>{tone(p, "pf", ".08")}'
+             f'<linearGradient id="shg" x1="0" y1="0" x2="1" y2="0">'
+             f'<stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+             f'<stop offset=".5" stop-color="#fff" stop-opacity="{".5" if not p["night"] else ".16"}"/>'
+             f'<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>')
+    o.append(f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="22" fill="{p["card"]}" '
+             f'stroke="{p["card_line"]}" stroke-width="1.6"/>')
+    o.append(f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="22" fill="url(#pf)"/>')
+
+    pad, gap = 24, 18
+    tw = (W - 2 * pad - 3 * gap) / 4
+    SIZE, LH = 78, 92
+    for ti, (num, suf, l1, l2, kind) in enumerate(PROOF):
+        x0 = pad + ti * (tw + gap)
+        y0 = 24
+        th = H - 48
+        gold = kind == "gold"
+        delay = 0.15 + ti * 0.14
+        o.append(f'<g class="tile" style="animation-delay:{delay:.2f}s">')
+        o.append(f'<clipPath id="tc{ti}"><rect x="{x0:.1f}" y="{y0}" width="{tw:.1f}" height="{th}" rx="18"/></clipPath>')
+        fill = p["card2"] if not gold else ("#f6e7c3" if not p["night"] else "#2a2516")
+        stroke = p["card_line"] if not gold else p["card_gold"]
+        o.append(f'<rect x="{x0:.1f}" y="{y0}" width="{tw:.1f}" height="{th}" rx="18" fill="{fill}" '
+                 f'stroke="{stroke}" stroke-opacity="{".55" if gold else "1"}" stroke-width="1.4"/>')
+        if gold:
+            o.append(f'<g clip-path="url(#tc{ti})"><rect class="sheen" x="{x0 - 60:.1f}" y="{y0}" width="120" '
+                     f'height="{th}" fill="url(#shg)" transform="skewX(-18)"/></g>')
+            o.append(laurel(p, x0 + tw - 54, y0 + 46, 1.35))
+
+        # the number: every digit is a strip of glyphs that rolls into place
+        ink = p["card_gold"] if gold else p["card_ink"]
+        base = y0 + 94
+        cx = x0 + 26
+        for ci, ch in enumerate(num):
+            if not ch.isdigit():
+                d, w = text_path("display", ch, SIZE, cx, base)
+                o.append(f'<path d="{d}" fill="{ink}"/>')
+                cx += w
+                continue
+            dgt = int(ch)
+            seq = [(dgt + 1 + k) % 10 for k in range(10)]      # ends on the real digit
+            slot = max(text_width("display", str(n), SIZE) for n in range(10))
+            o.append(f'<clipPath id="dc{ti}{ci}"><rect x="{cx - 2:.1f}" y="{base - SIZE * .8:.1f}" '
+                     f'width="{slot + 4:.1f}" height="{SIZE * .98:.1f}"/></clipPath>')
+            strip_ = []
+            for k, n in enumerate(seq):
+                gw = text_width("display", str(n), SIZE)
+                d, _ = text_path("display", str(n), SIZE, cx + (slot - gw) / 2, base + k * LH)
+                strip_.append(f'<path d="{d}"/>')
+            o.append(f'<g clip-path="url(#dc{ti}{ci})"><g class="roll" fill="{ink}" '
+                     f'style="--to:{-(len(seq) - 1) * LH}px;animation-delay:{delay + .25 + ci * .18:.2f}s">'
+                     f'{"".join(strip_)}</g></g>')
+            cx += slot
+        if suf:
+            d, _ = text_path("serif", suf, 30, cx + 4, base - 38, 0.02, wght=700)
+            o.append(f'<path d="{d}" fill="{ink}"/>')
+
+        d1, _ = text_path("serif", l1, 21, x0 + 28, y0 + 136, 0.01, wght=700)
+        d2, _ = text_path("serif", l2, 17, x0 + 28, y0 + 162, 0.02, wght=600)
+        o.append(f'<path d="{d1}" fill="{p["card_ink"]}"/><path d="{d2}" fill="{p["card_mute"]}"/>')
+        if kind == "live":
+            lx, ly = x0 + tw - 34, y0 + 34
+            o.append(f'<circle class="pulse" cx="{lx:.1f}" cy="{ly}" r="5" fill="#4caf50"/>'
+                     f'<circle cx="{lx:.1f}" cy="{ly}" r="5" fill="#4caf50"/>')
+        o.append('</g>')
+    o.append("</svg>")
+    return "\n".join(o)
+
+
 if __name__ == "__main__":
     dest = os.path.join(HERE, "..", "assets")
     for p in (DAY, NIGHT):
         t = "light" if not p["night"] else "dark"
+        write(os.path.join(dest, f"proof-{t}.svg"), proof(p))
         for slug, en, jp in HEADERS:
             write(os.path.join(dest, f"h-{slug}-{t}.svg"), header(p, en, jp))
         write(os.path.join(dest, f"strip-{t}.svg"), strip(p))

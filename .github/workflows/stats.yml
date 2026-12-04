@@ -1,4 +1,4 @@
-name: refresh stats card
+name: refresh stats card and contribution meadow
 
 on:
   schedule:
@@ -24,12 +24,17 @@ jobs:
           GH_USER: ${{ github.repository_owner }}
         run: python tools/build_stats.py
 
+      - name: Grow the contribution meadow
+        env:
+          GH_USER: ${{ github.repository_owner }}
+        run: python tools/build_meadow.py
+
       - name: Commit if it changed
         run: |
           # Commit as the profile owner (GitHub noreply address), so the
           # automation never appears as a second contributor on the profile.
           git config user.name  "prince-raveled"
           git config user.email "159606575+prince-raveled@users.noreply.github.com"
-          git add assets/stats-light.svg assets/stats-dark.svg
-          git diff --staged --quiet || git commit -m "chore: refresh stats card"
+          git add assets/stats-light.svg assets/stats-dark.svg assets/meadow-light.svg assets/meadow-dark.svg
+          git diff --staged --quiet || git commit -m "chore: refresh stats card and meadow"
           git push

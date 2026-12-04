@@ -355,7 +355,7 @@ def research(p):
 # ------------------------------------------------------------------ journey
 JOURNEY = [
     ("2024", ["B.Tech Bioinformatics", "SASTRA Deemed University"]),
-    ("2025", ["3D Artist · 300dpi design club", "LEVEL UP · backend & database", "Gut metagenome analysis begins"]),
+    ("2025", ["Student researcher · Bioinformatics", "3D Artist · 300dpi design club", "LEVEL UP · backend & database"]),
     ("2026", ["3rd place · TEJAS 2026 hackathon", "First-author poster · AIxLIFE 2026", "Photography & Media · DeNovo–SCBT"]),
 ]
 

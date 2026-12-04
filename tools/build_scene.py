@@ -661,7 +661,261 @@ def build(p):
     return "\n".join(o)
 
 
+# ------------------------------------------------------------- time-lapse
+# One scene that lives through a whole day: golden hour -> sunset -> blue hour
+# -> night -> dawn -> golden hour, on a 40 s loop.
+#
+# The trick is cinema's "day for night": the land is drawn once, in the day
+# palette, and a single tint layer multiplies over it, moving through warm
+# orange, dusk violet, night navy and dawn pink. That is one extra layer, not
+# a second copy of the scene, so it stays as smooth as the still version.
+# Things that give off light (stars, moon, fireflies, train windows, meteors)
+# sit ABOVE the tint, so they glow when it darkens.
+CYCLE = 40.0
+TINT_NIGHT = "#1b2752"
+
+
+def starfield(seed=91, n=120):
+    """Stars only in the open sky, above the mountain tops."""
+    r, out = rng(seed), []
+    for _ in range(n):
+        out.append(f'<circle class="tw" cx="{r.uniform(0, W):.0f}" cy="{r.uniform(4, 196):.0f}" '
+                   f'r="{r.uniform(.7, 2.2):.1f}" fill="{NIGHT["spark"]}" '
+                   f'style="animation-duration:{r.uniform(2.4, 6):.1f}s;'
+                   f'animation-delay:{-r.uniform(0, 6):.1f}s"/>')
+    for _ in range(9):
+        x, y, k = r.uniform(40, W - 40), r.uniform(18, 170), r.uniform(5, 9)
+        out.append(f'<path class="tw" d="M{x:.0f},{y - k:.0f} Q{x:.0f},{y:.0f} {x + k:.0f},{y:.0f} '
+                   f'Q{x:.0f},{y:.0f} {x:.0f},{y + k:.0f} Q{x:.0f},{y:.0f} {x - k:.0f},{y:.0f} '
+                   f'Q{x:.0f},{y:.0f} {x:.0f},{y - k:.0f}Z" fill="{NIGHT["spark"]}" '
+                   f'style="animation-duration:{r.uniform(3, 7):.1f}s;'
+                   f'animation-delay:{-r.uniform(0, 7):.1f}s"/>')
+    return "".join(out)
+
+
+def lit_windows(ridge_d):
+    """The train's windows, lit, riding the same motion path in step with the
+    cars underneath (SMIL runs on one shared clock)."""
+    out = []
+    for i in range(6):
+        w = 26 if i else 30
+        car = "".join(f'<rect x="{-w / 2 + 4 + k * 6}" y="-9" width="3" height="3" fill="{NIGHT["orb"]}"/>'
+                      f'<rect x="{-w / 2 + 2.5 + k * 6}" y="-10.5" width="6" height="6" rx="3" '
+                      f'fill="#ffe7a8" fill-opacity=".22"/>' for k in range(w // 6 - 1))
+        out.append(f'<g>{car}<animateMotion dur="34s" repeatCount="indefinite" rotate="auto" '
+                   f'calcMode="linear" begin="{-(5 - i) * 0.78 - 4:.2f}s" path="{ridge_d}"/></g>')
+    return "".join(out)
+
+
+def cycle_style(start):
+    """Keyframes for the day. `start` (0..1) is where in the day the loop opens."""
+    d = -start * CYCLE
+    return f"""<style>
+.cyc{{animation-duration:{CYCLE:.0f}s;animation-timing-function:linear;animation-iteration-count:infinite;
+ animation-delay:{d:.2f}s}}
+.tint{{animation-name:tint}}
+@keyframes tint{{
+ 0%,24%{{fill:#a8501c;opacity:0}}
+ 32%{{fill:#b85c22;opacity:.2}}
+ 38%{{fill:#9c3f1c;opacity:.32}}
+ 43%{{fill:#3b2350;opacity:.5}}
+ 49%,79%{{fill:#070c22;opacity:.7}}
+ 84%{{fill:#5a3552;opacity:.42}}
+ 89%{{fill:#b06a5a;opacity:.2}}
+ 95%,100%{{fill:#a8501c;opacity:0}}}}
+.duskglow{{animation-name:dg}}
+@keyframes dg{{0%,25%{{opacity:0}}34%,39%{{opacity:1}}46%,100%{{opacity:0}}}}
+.dawnglow{{animation-name:dw}}
+@keyframes dw{{0%,80%{{opacity:0}}86%,90%{{opacity:1}}97%,100%{{opacity:0}}}}
+.nightonly{{animation-name:nite}}
+@keyframes nite{{0%,40%{{opacity:0}}48%,80%{{opacity:1}}87%,100%{{opacity:0}}}}
+.dayonly{{animation-name:dayy}}
+@keyframes dayy{{0%,32%{{opacity:1}}42%,85%{{opacity:0}}93%,100%{{opacity:1}}}}
+.sun{{animation-name:sun}}
+@keyframes sun{{0%,24%{{transform:translate(0,0);opacity:1}}
+ 37%{{transform:translate(-40px,128px);opacity:1}}
+ 41%{{transform:translate(-56px,300px);opacity:1}}
+ 42%{{transform:translate(-60px,330px);opacity:1}}
+ 43%,86%{{transform:translate(60px,330px);opacity:0}}
+ 87%{{transform:translate(60px,330px);opacity:1}}
+ 92%{{transform:translate(40px,200px);opacity:1}}
+ 99%,100%{{transform:translate(0,0);opacity:1}}}}
+.moon{{animation-name:moon}}
+@keyframes moon{{0%,42%{{transform:translate(-230px,236px);opacity:0}}
+ 52%{{transform:translate(-112px,84px);opacity:.9}}
+ 57%,74%{{transform:translate(0,0);opacity:1}}
+ 80%{{transform:translate(104px,40px);opacity:.9}}
+ 86%,100%{{transform:translate(196px,150px);opacity:0}}}}
+@media(prefers-reduced-motion:reduce){{
+ .cyc{{animation:none!important}}
+ .tint{{opacity:{"0" if start < .4 or start > .9 else ".7"};fill:#070c22}}
+ .nightonly,.moon{{opacity:{"0" if start < .4 or start > .9 else "1"}}}
+ .dayonly,.sun{{opacity:{"1" if start < .4 or start > .9 else "0"}}}
+}}
+</style>"""
+
+
+def build_cycle(start, label):
+    p = DAY
+    o = []
+    A = o.append
+    cx, cy, _ = SUN
+
+    A(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+      f'role="img" aria-label="Prince Kumar — an illustrated meadow that lives through a whole day, '
+      f'from golden hour through sunset and night to dawn ({label})">')
+    A(f'''<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="{p['sky_hi']}"/><stop offset="52%" stop-color="{p['sky_mid']}"/>
+ <stop offset="100%" stop-color="{p['sky_low']}"/></linearGradient>
+<radialGradient id="halo"><stop offset="0%" stop-color="{p['orb_glow']}" stop-opacity="{p['orb_glow_op']}"/>
+ <stop offset="55%" stop-color="{p['orb_glow']}" stop-opacity="{float(p['orb_glow_op'])*.34:.2f}"/>
+ <stop offset="100%" stop-color="{p['orb_glow']}" stop-opacity="0"/></radialGradient>
+<radialGradient id="moonhalo"><stop offset="0%" stop-color="{NIGHT['orb_glow']}" stop-opacity=".42"/>
+ <stop offset="55%" stop-color="{NIGHT['orb_glow']}" stop-opacity=".12"/>
+ <stop offset="100%" stop-color="{NIGHT['orb_glow']}" stop-opacity="0"/></radialGradient>
+<radialGradient id="rayg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="540">
+ <stop offset="0%" stop-color="{p['orb']}" stop-opacity="{float(p['ray_op'])*1.7:.3f}"/>
+ <stop offset="52%" stop-color="{p['orb']}" stop-opacity="{float(p['ray_op'])*.85:.3f}"/>
+ <stop offset="100%" stop-color="{p['orb']}" stop-opacity="0"/></radialGradient>
+<filter id="ts" x="-25%" y="-25%" width="150%" height="150%">
+ <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="{p['title_sh']}"/></filter>
+<linearGradient id="scrim" x1="0" y1="0" x2="1" y2="0">
+ <stop offset="0%" stop-color="{p['scrim']}" stop-opacity="{p['scrim_op']}"/>
+ <stop offset="58%" stop-color="{p['scrim']}" stop-opacity="{float(p['scrim_op'])*.45:.3f}"/>
+ <stop offset="100%" stop-color="{p['scrim']}" stop-opacity="0"/></linearGradient>
+<clipPath id="frame"><rect width="{W}" height="{H}" rx="16"/></clipPath>
+<radialGradient id="mistg"><stop offset="0%" stop-color="{p['mist']}" stop-opacity="{p['mist_op']}"/>
+ <stop offset="62%" stop-color="{p['mist']}" stop-opacity="{float(p['mist_op'])*.45:.2f}"/>
+ <stop offset="100%" stop-color="{p['mist']}" stop-opacity="0"/></radialGradient>
+<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="{p['sky_low']}" stop-opacity="0"/>
+ <stop offset="100%" stop-color="{p['sky_low']}" stop-opacity=".78"/></linearGradient>
+<linearGradient id="lakeg" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="{p['sky_low']}"/><stop offset="55%" stop-color="{p['sky_mid']}"/>
+ <stop offset="100%" stop-color="{p['sky_hi']}"/></linearGradient>
+<clipPath id="land"><rect y="372" width="{W}" height="{H - 372}"/></clipPath>
+<linearGradient id="mtg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-150" y2="0">
+ <stop offset="0%" stop-color="{NIGHT['meteor']}" stop-opacity="1"/>
+ <stop offset="100%" stop-color="{NIGHT['meteor']}" stop-opacity="0"/></linearGradient>
+<linearGradient id="duskg" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="#ff9a5c" stop-opacity="0"/>
+ <stop offset="55%" stop-color="#ff8a4c" stop-opacity=".7"/>
+ <stop offset="100%" stop-color="#ffc46a" stop-opacity="1"/></linearGradient>
+<linearGradient id="dawng" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="#f4a6c0" stop-opacity="0"/>
+ <stop offset="65%" stop-color="#f7b1b8" stop-opacity=".5"/>
+ <stop offset="100%" stop-color="#ffd9a8" stop-opacity=".8"/></linearGradient>
+<mask id="moonm"><circle cx="{cx}" cy="{cy}" r="{SUN[2]}" fill="#fff"/>
+ <circle cx="{cx+SUN[2]*0.52:.0f}" cy="{cy-SUN[2]*0.34:.0f}" r="{SUN[2]*0.90:.0f}" fill="#000"/></mask>
+</defs>''')
+    A(STYLE)
+    A(cycle_style(start))
+    A('<g clip-path="url(#frame)">')
+
+    # ---- sky and the sun, which sets behind the mountains
+    A(f'<rect width="{W}" height="{H}" fill="url(#sky)"/>')
+    A(f'<g class="cyc sun">{orb(p)}{rays(p)}</g>')
+    A(f'<rect class="cyc duskglow" y="90" width="{W}" height="320" fill="url(#duskg)" opacity="0"/>')
+    A(f'<rect class="cyc dawnglow" y="90" width="{W}" height="320" fill="url(#dawng)" opacity="0"/>')
+
+    A('<g class="px" style="--a:3px">')
+    A(mountain_range(p, 909, 372, 7, 96, 168, p["mtn_far"], p["mtn_sh"], 112))
+    A(f'<rect y="250" width="{W}" height="140" fill="url(#haze)"/>')
+    A(mountain_range(p, 818, 384, 9, 44, 96, p["mtn_near"], p["mtn_sh"], 82))
+    A(mist(p, ((420, 368, 560, 26, 34, 6, 46), (1010, 380, 460, 22, 28, 15, 38))))
+    A('</g>')
+
+    A(cloud(p, "cA", 322, 44, 168, 34, 21, 165, -40, ".78"))
+    A(cloud(p, "cB", 1070, 58, 250, 52, 33, 130, -20))
+    A(cloud(p, "cC", 660, 112, 320, 76, 42, 200, -80))
+    A(cloud(p, "cD", 830, 244, 230, 34, 57, 118, -34, ".72"))
+    A(cloud(p, "cE", 1150, 206, 160, 26, 66, 145, -100, ".62"))
+    A(f'<g class="cyc dayonly">{birds(p)}</g>')
+
+    ridge_d = None
+    for seed, y, amp, fill, sh, sy, drift in (
+            (101, 366, 12, p["hill_far"], p["hill_far_sh"], 26, 6),
+            (202, 402, 16, p["hill_mid"], p["hill_mid_sh"], 32, 11),
+            (303, 444, 14, p["hill_near"], p["hill_near_sh"], 28, 17)):
+        A(f'<g class="px" style="--a:{drift}px">')
+        A(f'<path d="{smooth(ridge(seed, y, amp), H + 10)}" fill="{fill}"/>')
+        if seed == 101:
+            A(far_trees(p, 71, y + 10, 26, p["hill_far_sh"], ".85", -20, W + 20, 0.15))
+        if seed == 202:
+            A(far_trees(p, 72, y + 12, 14, p["hill_mid_sh"], ".9", 60, W - 40, 0.24))
+        A(f'<path d="{smooth([(x, yy + sy) for x, yy in ridge(seed + 7, y, amp * .7)], H + 10)}" '
+          f'fill="{sh}"/>')
+        if seed == 101:
+            ridge_d = smooth([(x, yy + 4) for x, yy in ridge(seed, y, amp)])
+            A(train(p, ridge_d))
+            A(mist(p, ((300, 412, 400, 18, 31, 9, 34),)))
+        if seed == 202:
+            A(lake(p))
+        if seed == 303:
+            A(tree(p, 1020, 448, 1.05))
+            A(figure(p, 852, 452, 1.22))
+            A(tufts(p, 404, 450, 74, 8, 20, p["hill_near_sh"], ".7"))
+            A(falling_leaves(p))
+        A('</g>')
+    A(f'<g class="cyc dayonly">{cloud_shadows(p)}</g>')
+
+    A('<g class="px" style="--a:25px">')
+    A(f'<path d="{smooth(ridge(404, 478, 11), H + 10)}" fill="{p["meadow"]}"/>')
+    A(wind_waves(p))
+    A(wind(p))
+    A(tufts(p, 505, H + 2, 96, 20, 54, p["meadow_sh"], ".85", -60, W + 60))
+    A(tufts(p, 606, H + 6, 48, 34, 80, p["meadow_sh"], "1", -60, W + 60))
+    A('</g>')
+    A(f'<g class="cyc dayonly">{seeds(p)}</g>')
+    A(petals(p))
+    A(f'<g class="px" style="--a:38px">{foreground(p)}</g>')
+
+    # ---- the hour of the day, over everything that doesn't give off light
+    A(f'<rect class="cyc tint" width="{W}" height="{H}" fill="#a8501c" opacity="0"/>')
+
+    # ---- what glows at night
+    A('<g class="cyc nightonly" opacity="0">')
+    A(starfield())
+    A(meteors(NIGHT))
+    A('<g class="px" style="--a:6px">' + lit_windows(ridge_d) + '</g>')
+    A(f'<g class="px" style="--a:25px">{fireflies(NIGHT)}</g>')
+    A('</g>')
+    A(f'<g><g class="cyc moon" opacity="0">'
+      f'<circle class="glow" cx="{cx}" cy="{cy}" r="{SUN[2]*4:.0f}" fill="url(#moonhalo)"/>'
+      f'<g mask="url(#moonm)"><circle cx="{cx}" cy="{cy}" r="{SUN[2]}" fill="{NIGHT["orb"]}"/>'
+      + "".join(f'<circle cx="{cx+dx}" cy="{cy+dy}" r="{cr}" fill="{NIGHT["sky_mid"]}" fill-opacity=".28"/>'
+                for dx, dy, cr in ((-20, 14, 8), (-9, 27, 5), (-29, -10, 4)))
+      + '</g></g></g>')
+
+    A(f'<rect width="640" height="{H}" fill="url(#scrim)"/>')
+
+    # ---- title card, always legible: it sits above the tint
+    d, _ = text_path("serif-italic", "Bioinformatics  ·  Data  ·  Visual Craft",
+                     27, 76, 122, 0.05, wght=600)
+    A(f'<g class="fade" style="animation-delay:.2s" filter="url(#ts)">'
+      f'<path d="{d}" fill="{p["kicker"]}"/></g>')
+    for row, (word, base) in enumerate((("PRINCE", 214), ("KUMAR", 300))):
+        gl, _ = letters("display", word, 92, 76, base, 0.062)
+        for j, g in enumerate(gl):
+            A(f'<g class="ltr" style="animation-delay:{.4 + row*.3 + j*.055:.2f}s" '
+              f'filter="url(#ts)"><path d="{g["d"]}" fill="{p["title"]}"/></g>')
+    jd, jw = text_path("jp", "プリンス・クマール", 20, 78, 340, 0.2, wght=500)
+    A(f'<g class="fade" style="animation-delay:1.5s" filter="url(#ts)">'
+      f'<path d="{jd}" fill="{p["title"]}" fill-opacity=".8"/>'
+      f'<rect x="{78+jw+16}" y="333" width="132" height="1.4" fill="{p["title"]}" '
+      f'fill-opacity=".45"/></g>')
+
+    A('</g>')
+    A(f'<rect x=".8" y=".8" width="{W-1.6}" height="{H-1.6}" rx="16" fill="none" '
+      f'stroke="{p["figure"]}" stroke-opacity=".2" stroke-width="1.6"/>')
+    A("</svg>")
+    return "\n".join(o)
+
+
 if __name__ == "__main__":
     dest = os.path.join(HERE, "..", "assets")
-    write(os.path.join(dest, "scene-light.svg"), build(DAY))
-    write(os.path.join(dest, "scene-dark.svg"), build(NIGHT))
+    # light theme opens at golden hour (sunset begins a few seconds in);
+    # dark theme opens at night (dawn arrives ~10 s in)
+    write(os.path.join(dest, "scene-light.svg"), build_cycle(0.12, "opens at golden hour"))
+    write(os.path.join(dest, "scene-dark.svg"), build_cycle(0.55, "opens at night"))
