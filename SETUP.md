@@ -36,6 +36,7 @@ Then run it once by hand (**Actions** tab → pick the workflow → *Run workflo
 | Workflow | What it does | How often |
 | :-- | :-- | :-- |
 | `refresh stats card and contribution meadow` | Re-renders `assets/stats-*.svg` from the GitHub API and `assets/meadow-*.svg` from the public contribution calendar | daily, 04:17 UTC |
+| `generate snake` | Builds the snake animation onto the `output` branch | every 12 h, and on each push |
 
 It only commits when one of those four files actually changed. The commits use an address that
 belongs to no GitHub account (`profile-refresh@noreply.invalid`), on purpose: an automated refresh
