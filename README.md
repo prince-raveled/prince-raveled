@@ -121,8 +121,8 @@ community reshapes when a single genus is knocked out.
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/prince-raveled/prince-raveled/output/snake-dark.svg">
-  <img alt="A snake eating my contribution graph" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/output/snake.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/snake-dark.svg">
+  <img alt="Contribution snake: a golden snake eats every day with a contribution from the last year, growing as it goes" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/snake-light.svg">
 </picture>
 
 <picture>

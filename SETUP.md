@@ -35,10 +35,9 @@ Then run it once by hand (**Actions** tab → pick the workflow → *Run workflo
 
 | Workflow | What it does | How often |
 | :-- | :-- | :-- |
-| `refresh stats card and contribution meadow` | Re-renders `assets/stats-*.svg` from the GitHub API and `assets/meadow-*.svg` from the public contribution calendar | daily, 04:17 UTC |
-| `generate snake` | Builds the snake animation onto the `output` branch | every 12 h, and on each push |
+| `refresh stats card, contribution meadow and snake` | Re-renders `assets/stats-*.svg` from the GitHub API, and `assets/meadow-*.svg` and `assets/snake-*.svg` from the public contribution calendar | daily, 04:17 UTC |
 
-It only commits when one of those four files actually changed. The commits use an address that
+It only commits when one of those six files actually changed. The commits use an address that
 belongs to no GitHub account (`profile-refresh@noreply.invalid`), on purpose: an automated refresh
 should neither count as a contribution (each one would change the meadow and trigger the next, a
 fake green square every day) nor show up as a second contributor.
@@ -57,9 +56,9 @@ python tools/build_all.py
 Fonts download to `tools/.fontcache/` on first run (gitignored). Then commit `assets/`.
 The output is deterministic, so a rebuild with no source changes leaves `assets/` untouched.
 
-`build_all.py` regenerates everything except the stats card and the meadow, which depend on live
-data; the workflow refreshes those, or run `python tools/build_stats.py` and
-`python tools/build_meadow.py` yourself.
+`build_all.py` regenerates everything except the stats card, the meadow and the snake, which depend
+on live data; the workflow refreshes those, or run `python tools/build_stats.py`,
+`python tools/build_meadow.py` and `python tools/build_snake.py` yourself.
 
 | File | What lives there |
 | :-- | :-- |
@@ -69,6 +68,7 @@ data; the workflow refreshes those, or run `python tools/build_stats.py` and
 | `tools/build_cards.py` | Project cards, the research figure, the journey path |
 | `tools/build_stats.py` | The stats card (talks to the GitHub API) |
 | `tools/build_meadow.py` | The contribution meadow (reads the public contribution calendar) |
+| `tools/build_snake.py` | The contribution snake (same calendar; the snake eats each active day) |
 | `tools/build_all.py` | Runs the scene, UI and card builders in one go |
 
 Common edits:

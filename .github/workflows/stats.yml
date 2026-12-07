@@ -1,4 +1,4 @@
-name: refresh stats card and contribution meadow
+name: refresh stats card, contribution meadow and snake
 
 on:
   schedule:
@@ -29,6 +29,11 @@ jobs:
           GH_USER: ${{ github.repository_owner }}
         run: python tools/build_meadow.py
 
+      - name: Feed the contribution snake
+        env:
+          GH_USER: ${{ github.repository_owner }}
+        run: python tools/build_snake.py
+
       - name: Commit if it changed
         run: |
           # Commit under an address no GitHub account owns (.invalid can never be
@@ -38,6 +43,6 @@ jobs:
           # it showed as a second contributor. This way it is neither.
           git config user.name  "prince-raveled"
           git config user.email "profile-refresh@noreply.invalid"
-          git add assets/stats-light.svg assets/stats-dark.svg assets/meadow-light.svg assets/meadow-dark.svg
-          git diff --staged --quiet || git commit -m "chore: refresh stats card and meadow"
+          git add assets/stats-light.svg assets/stats-dark.svg assets/meadow-light.svg assets/meadow-dark.svg assets/snake-light.svg assets/snake-dark.svg
+          git diff --staged --quiet || git commit -m "chore: refresh stats card, meadow and snake"
           git push
