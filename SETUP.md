@@ -35,7 +35,7 @@ Then run it once by hand (**Actions** tab → pick the workflow → *Run workflo
 
 | Workflow | What it does | How often |
 | :-- | :-- | :-- |
-| `refresh stats card, contribution meadow and snake` | Re-renders `assets/stats-*.svg` from the GitHub API, and `assets/meadow-*.svg` and `assets/snake-*.svg` from the public contribution calendar | daily, 04:17 UTC |
+| `refresh stats card, contribution meadow and snake` | Re-renders `assets/stats-*.svg` from the GitHub API, and `assets/meadow-*.svg` and `assets/snake-*.svg` from the public contribution calendar | every 6 hours (00:17, 06:17, 12:17, 18:17 UTC; GitHub may start it late), and on any push that changes `tools/` or the workflow |
 
 It only commits when one of those six files actually changed. The commits use an address that
 belongs to no GitHub account (`profile-refresh@noreply.invalid`), on purpose: an automated refresh

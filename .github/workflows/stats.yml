@@ -2,8 +2,21 @@ name: refresh stats card, contribution meadow and snake
 
 on:
   schedule:
-    - cron: "17 4 * * *"
+    # Every 6 hours. GitHub often starts scheduled runs hours late, so a
+    # once-a-day run could leave the snake a whole day behind.
+    - cron: "17 */6 * * *"
   workflow_dispatch:
+  # redraw straight away when the drawing code or this workflow changes
+  push:
+    branches: [main]
+    paths:
+      - "tools/**"
+      - ".github/workflows/stats.yml"
+
+# never two refreshes at once, so their pushes cannot collide
+concurrency:
+  group: profile-refresh
+  cancel-in-progress: false
 
 jobs:
   refresh:
@@ -44,5 +57,8 @@ jobs:
           git config user.name  "prince-raveled"
           git config user.email "profile-refresh@noreply.invalid"
           git add assets/stats-light.svg assets/stats-dark.svg assets/meadow-light.svg assets/meadow-dark.svg assets/snake-light.svg assets/snake-dark.svg
-          git diff --staged --quiet || git commit -m "chore: refresh stats card, meadow and snake"
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: refresh stats card, meadow and snake"
+          # main may have moved while this ran (a push of your own)
+          git pull --rebase origin main
           git push
