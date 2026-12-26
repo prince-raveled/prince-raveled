@@ -464,6 +464,7 @@
 <rect x="1122.9" y="143.9" width="15.0" height="15.0" rx="3.6" fill="#d9e6c4"/>
 <rect x="1122.9" y="164.3" width="15.0" height="15.0" rx="3.6" fill="#d9e6c4"/>
 <rect x="1122.9" y="184.7" width="15.0" height="15.0" rx="3.6" fill="#d9e6c4"/>
+<rect x="1122.9" y="205.1" width="15.0" height="15.0" rx="3.6" fill="#d9e6c4"/>
 <circle r="3.8" fill="#e8b33f" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.6923;0.6943;1" dur="14.93s" repeatCount="indefinite"/><animateMotion dur="14.93s" begin="-14.043s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.8392;1" calcMode="linear"><mpath href="#route"/></animateMotion></circle>
 <circle r="3.9" fill="#e7b13f" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.5947;0.5967;1" dur="14.93s" repeatCount="indefinite"/><animateMotion dur="14.93s" begin="-14.075s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.8392;1" calcMode="linear"><mpath href="#route"/></animateMotion></circle>
 <circle r="4.0" fill="#e6b03e" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.5725;0.5745;1" dur="14.93s" repeatCount="indefinite"/><animateMotion dur="14.93s" begin="-14.106s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.8392;1" calcMode="linear"><mpath href="#route"/></animateMotion></circle>
