@@ -385,7 +385,7 @@ PROOF = [
     ("3", "rd", "of 140+ teams", "TEJAS 2026 · AI hackathon", "gold"),
     ("1", "st", "author poster", "AIxLife 2026 conference", ""),
     ("2", "", "live research apps", "MicroVerse · SynThera", "live"),
-    ("8.49", "", "CGPA · B.Tech", "SASTRA · 2024 → 2028", ""),
+    ("8.589", "", "CGPA · B.Tech", "SASTRA · 2024 → 2028", ""),
 ]
 
 
@@ -407,7 +407,7 @@ def laurel(p, x, y, s=1.0):
 def proof(p):
     H = 236
     o = [svg(W, H, "Highlights: 3rd of 140+ teams at TEJAS 2026; first-author poster at AIxLife 2026; "
-                   "2 live research apps; CGPA 8.49")]
+                   "2 live research apps; CGPA 8.589")]
     o.append('''<style>
 .roll{animation:roll 2.3s cubic-bezier(.12,.82,.2,1) both}
 @keyframes roll{from{transform:translateY(0)}to{transform:translateY(var(--to))}}

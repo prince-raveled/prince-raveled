@@ -23,7 +23,7 @@ I like work that is quiet, careful, and reproducible — and I like it to *look*
 
 ```text
 •  Thanjavur, Tamil Nadu, India
-•  B.Tech Bioinformatics · SASTRA · 2024 → 2028 · CGPA 8.49 / 10
+•  B.Tech Bioinformatics · SASTRA · 2024 → 2028 · CGPA 8.589 / 10
 •  Research: student researcher with Dr. N.T. Devika · 16S rRNA & shotgun metagenomics
 •  Now: genome-resolved AMR, linking resistance genes to the gut bacteria that carry them
 •  Won: 3rd of 140+ teams at TEJAS 2026 with SynThera, an AI search for exercise-mimicking drugs
@@ -33,7 +33,7 @@ I like work that is quiet, careful, and reproducible — and I like it to *look*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/proof-dark.svg">
-  <img alt="Highlights: 3rd of 140+ teams at TEJAS 2026; first-author poster at AIxLife 2026; 2 live research apps; CGPA 8.49" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/proof-light.svg">
+  <img alt="Highlights: 3rd of 140+ teams at TEJAS 2026; first-author poster at AIxLife 2026; 2 live research apps; CGPA 8.589" src="https://raw.githubusercontent.com/prince-raveled/prince-raveled/main/assets/proof-light.svg">
 </picture>
 
 <picture>
